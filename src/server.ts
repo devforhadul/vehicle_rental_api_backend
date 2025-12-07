@@ -1,7 +1,10 @@
-import express, { json, Request, Response } from "express";
-import initDB, { pool } from "./config/db";
+import express, { Request, Response } from "express";
 import configEnv from "./config";
-import { usersRoutes } from "./modules/users.routes";
+import initDB, { pool } from "./config/db";
+import { usersRoutes } from "./modules/users/users.routes";
+import path from "path";
+import { authRouter } from "./modules/auth/auth.routes";
+import { vehicleRouter } from "./modules/vehicles/vehicles.routes";
 const app = express();
 
 // Parser
@@ -10,31 +13,22 @@ app.use(express.json());
 // Initalize db
 initDB();
 
-app.get("/", (req: Request, res: Response) => {
-  res.send("Hi! Server is running man");
-});
 
-// Create user
-app.post("/users", async (req: Request, res: Response) => {
-  const { name, email, password, phone, role } = req.body;
-  try {
-    const result = await pool.query(
-      `INSERT INTO users(name, email, password, phone, role) VALUES($1, $2, $3, $4, $5) RETURNING *`,
-      [name, email, password, phone, role]
-    );
 
-    res.status(201).json({
-      success: true,
-      message: "Data inserted successfully",
-      data: result.rows,
-    });
-  } catch (error: any) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-});
+// 🔐 Authentication Endpoints ==> Signin Signup
+app.use("/api/v1/auth/", authRouter);
 
-app.use("/users", usersRoutes);
-// Get all user
+// 🚗 Vehicle Endpoints ==> 
+app.use("/api/v1/vehicles", vehicleRouter);
+
+// 👥 User Endpoints
+app.use("/api/v1/users", usersRoutes);
+
+// 📅 Booking Endpoints
+// app.use("/api/v1/bookings")
+
+
+
 
 // get single user
 app.get("/users/:id", async (req: Request, res: Response) => {
@@ -93,10 +87,11 @@ app.delete("/users/:id", async (req: Request, res: Response) => {
   }
 });
 
-// app.get("", (req: Request, res: Response) => {
-//   res.status(404).json({status: false, mess: "Route not found!", path: path})
-// });
 
+
+app.use((req: Request, res: Response) => {
+  res.status(404).json({ status: false, mess: "Route not found!", path: path });
+});
 app.listen(configEnv.port, () => {
   console.log(`Listening on port=> http://localhost:${configEnv.port}`);
 });
