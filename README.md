@@ -2,6 +2,8 @@
 
 A simple backend API for managing vehicles, users, and bookings.
 
+## Live Link: https://vehicle-rental-api-six.vercel.app
+
 ## 🛠️ Tech Stack
 
 * Node.js + TypeScript
