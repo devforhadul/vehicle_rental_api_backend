@@ -7,7 +7,6 @@ interface User {
   email?: string;
 }
 
-
 const createBooking = async (req: Request, res: Response) => {
   try {
     const result = await bookingsService.createBookingService(req.body);
@@ -51,19 +50,21 @@ const getAllBookings = async (req: Request, res: Response) => {
 // Update Booking
 const updateBookings = async (req: Request, res: Response) => {
   const id = req.params.bookingId;
+  const user = req?.user;
   try {
-    const user = req?.user; // from verifyLogin middleware
+    // from verifyLogin middleware
     if (!user) {
       return;
     }
-    const data = await bookingsService.updateBookingsService(req.body, id as string);
+    const data = await bookingsService.updateBookingsService(
+      req.body,
+      user,
+      id as string
+    );
 
     res.status(200).json({
       success: true,
-      message:
-        user.role === "admin"
-          ? "Bookings retrieved successfully"
-          : "Your bookings retrieved successfully",
+      message: "Booking cancelled successfully",
       data,
     });
   } catch (error: any) {

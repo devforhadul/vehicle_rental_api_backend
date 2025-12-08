@@ -6,6 +6,6 @@ const router = Router();
 
 router.post("/", auth("admin", "customer"), bookingControllers.createBooking);
 router.get("/", auth("admin", "customer"), bookingControllers.getAllBookings);
-// router.put("/:bookingId", auth("admin", "customer"), bookingControllers.getAllBookings);
+router.put("/:bookingId", auth("admin", "customer"), bookingControllers.updateBookings);
 
 export const bookingRoutes = router;

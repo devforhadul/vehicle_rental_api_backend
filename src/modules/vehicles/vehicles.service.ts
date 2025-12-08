@@ -63,6 +63,19 @@ const updateVehicles = async (payload: Record<string, unknown>, id: string) => {
 
 //========================================================================//
 const deleteVehicles = async (id: string) => {
+  const vehicleCheck = await pool.query(
+    `SELECT availability_status FROM vehicles WHERE id = $1`,
+    [id]
+  );
+
+  if (vehicleCheck.rowCount === 0) {
+    throw new Error("Vehicle not found");
+  }
+
+  if (vehicleCheck.rows[0].availability_status !== "active") {
+    throw new Error("Only active vehicles can be deleted");
+  }
+
   const result = await pool.query(`DELETE FROM vehicles WHERE id = $1`, [id]);
 
   return result.rows[0];

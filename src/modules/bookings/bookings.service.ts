@@ -1,3 +1,4 @@
+import { JwtPayload } from "jsonwebtoken";
 import { pool } from "../../config/db";
 import { formatDate } from "../../utils/help";
 import { BookingPayload } from "../../utils/types";
@@ -7,8 +8,6 @@ interface User {
   role: "admin" | "customer";
   email?: string;
 }
-
-
 
 const createBookingService = async (payload: BookingPayload) => {
   const { customer_id, vehicle_id, rent_start_date, rent_end_date } = payload;
@@ -133,42 +132,76 @@ const getAllBookingsService = async (user: User) => {
 
 const updateBookingsService = async (
   payload: Record<string, unknown>,
+  user: JwtPayload,
   id: string
 ) => {
-  const { rent_start_date, rent_end_date, status, total_price } = payload;
+  const { status } = payload;
 
-  const fields: string[] = [];
-  const values: any[] = [];
-
-  if (rent_start_date) {
-    fields.push(`rent_start_date=$${fields.length + 1}`);
-    values.push(rent_start_date);
-  }
-  if (rent_end_date) {
-    fields.push(`rent_end_date=$${fields.length + 1}`);
-    values.push(rent_end_date);
-  }
-  if (status) {
-    fields.push(`status=$${fields.length + 1}`);
-    values.push(status);
-  }
-  if (total_price) {
-    fields.push(`total_price=$${fields.length + 1}`);
-    values.push(total_price);
-  }
-
-  if (fields.length === 0) throw new Error("No fields to update");
-
-  values.push(id);
-
-  const result = await pool.query(
-    `UPDATE bookings SET ${fields.join(", ")} WHERE id=$${
-      values.length
-    } RETURNING *`,
-    values
+  // 1. Load booking information
+  const bookingQuery = await pool.query(
+    `SELECT * FROM bookings WHERE id = $1`,
+    [id]
   );
 
-  return result.rows[0];
+  if (bookingQuery.rowCount === 0) {
+    throw new Error("Booking not found");
+  }
+
+  const booking = bookingQuery.rows[0];
+
+  const now = formatDate(new Date());
+  const startDate = booking.rent_start_date;
+
+  // CUSTOMER: Cancel booking before start date only
+  if (user.role === "customer") {
+    if (booking.customer_id !== user.id) {
+      throw new Error("You can only cancel your own booking");
+    }
+
+    if (status !== "cancelled") {
+      throw new Error("Customers can only cancel bookings");
+    }
+
+    if ((now as string) >= startDate) {
+      throw new Error("Booking cannot be cancelled after the start date");
+    }
+
+    // Update booking status
+    const updateResult = await pool.query(
+      `UPDATE bookings SET status = 'cancelled' WHERE id = $1 RETURNING *`,
+      [id]
+    );
+
+    return updateResult.rows[0];
+  }
+
+  // ADMIN: Mark as returned
+  // ======================================================
+  if (user.role === "admin") {
+    if (status !== "returned") {
+      throw new Error("Admin can only mark bookings as returned");
+    }
+
+    // Step 1: Update booking status
+    const updatedBooking = await pool.query(
+      `UPDATE bookings SET status = 'returned' WHERE id = $1 RETURNING *`,
+      [id]
+    );
+
+    // Step 2: Update vehicle availability to "available"
+    await pool.query(
+      `UPDATE vehicles SET availability_status = 'available' 
+       WHERE id = $1`,
+      [booking.vehicle_id]
+    );
+
+    const result = {
+      ...updatedBooking.rows[0],
+      vehicle: { availability_status: "available" },
+    };
+
+    return result;
+  }
 };
 
 export const bookingsService = {
