@@ -33,7 +33,7 @@ const getSingleVehicles = async (id: String) => {
   return result;
 };
 
-// Update
+//========================================================//
 const updateVehicles = async (payload: Record<string, unknown>, id: string) => {
   const {
     vehicle_name,
@@ -61,6 +61,7 @@ const updateVehicles = async (payload: Record<string, unknown>, id: string) => {
   return result.rows[0];
 };
 
+//========================================================================//
 const deleteVehicles = async (id: string) => {
   const result = await pool.query(`DELETE FROM vehicles WHERE id = $1`, [id]);
 
