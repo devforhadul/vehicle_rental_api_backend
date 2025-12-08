@@ -47,9 +47,36 @@ const updateUserService = async (
 
 
 //===========================================================================//
-const deleteUsers = async (id: string) => {
-  const result = await pool.query(`DELETE FROM users WHERE id = $1`, [id]);
-  return result;
+const deleteUsers = async (userId: string) => {
+  const id = Number(userId);
+
+  // 1️⃣ Check if user exists
+  const userCheck = await pool.query(
+    `SELECT * FROM users WHERE id = $1`,
+    [id]
+  );
+
+  if (userCheck.rowCount === 0) {
+    throw new Error("User not found");
+  }
+
+  // 2️⃣ Check if user has any active bookings
+  const bookingCheck = await pool.query(
+    `SELECT id FROM bookings WHERE customer_id = $1 AND status = 'active'`,
+    [id]
+  );
+
+  if (bookingCheck.rowCount! > 0) {
+    throw new Error("Cannot delete user. Active bookings exist.");
+  }
+
+  // 3️⃣ Delete user
+  const result = await pool.query(
+    `DELETE FROM users WHERE id = $1 RETURNING *`,
+    [id]
+  );
+
+  return result.rows[0];
 };
 
 export const usersServices = {

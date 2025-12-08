@@ -44,8 +44,13 @@ const updateVehicles = async (payload: Record<string, unknown>, id: string) => {
   } = payload;
 
   const result = await pool.query(
-    `UPDATE vehicles 
-     SET vehicle_name=$1, type=$2, registration_number=$3, daily_rent_price=$4, availability_status=$5  
+    `UPDATE vehicles
+     SET
+       vehicle_name = COALESCE($1, vehicle_name),
+       type = COALESCE($2, type),
+       registration_number = COALESCE($3, registration_number),
+       daily_rent_price = COALESCE($4, daily_rent_price),
+       availability_status = COALESCE($5, availability_status)
      WHERE id = $6
      RETURNING *`,
     [
@@ -62,9 +67,12 @@ const updateVehicles = async (payload: Record<string, unknown>, id: string) => {
 };
 
 //========================================================================//
-const deleteVehicles = async (id: string) => {
+const deleteVehicles = async (vehicleId: string) => {
+  const id = Number(vehicleId);
+
+  // Check if vehicle exists
   const vehicleCheck = await pool.query(
-    `SELECT availability_status FROM vehicles WHERE id = $1`,
+    `SELECT * FROM vehicles WHERE id = $1`,
     [id]
   );
 
@@ -72,11 +80,21 @@ const deleteVehicles = async (id: string) => {
     throw new Error("Vehicle not found");
   }
 
-  if (vehicleCheck.rows[0].availability_status !== "active") {
-    throw new Error("Only active vehicles can be deleted");
+  //  Check if any active bookings exist for this vehicle
+  const bookingCheck = await pool.query(
+    `SELECT id FROM bookings WHERE vehicle_id = $1 AND status = 'active'`,
+    [id]
+  );
+
+  if (bookingCheck.rowCount! > 0) {
+    throw new Error("Cannot delete vehicle. Active bookings exist.");
   }
 
-  const result = await pool.query(`DELETE FROM vehicles WHERE id = $1`, [id]);
+  // 3 Delete vehicle
+  const result = await pool.query(
+    `DELETE FROM vehicles WHERE id = $1 RETURNING *`,
+    [id]
+  );
 
   return result.rows[0];
 };
