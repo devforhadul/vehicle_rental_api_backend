@@ -22,13 +22,14 @@ const loginUserDB = async (payload: Record<string, unknown>) => {
     return null;
   }
   const user = result.rows[0];
+  
   const matchPassword = await bcrypt.compare(password as string, user.password);
   if (!matchPassword) {
     return false;
   }
 
-  const token = jwt.sign({ email: user.email, role: user.role }, configEnv.jwtSecret as string, {
-    expiresIn: "1h",
+  const token = jwt.sign({id: user.id, email: user.email, role: user.role }, configEnv.jwtSecret as string, {
+    expiresIn: "7d",
   });
 
   return { token, user: user };
