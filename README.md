@@ -3,84 +3,76 @@
 A simple backend API for managing vehicles, users, and bookings.
 
 ## 🛠️ Tech Stack
-- Node.js + TypeScript  
-- Express.js  
-- PostgreSQL  
-- bcrypt (password hashing)  
-- JSON Web Token (JWT) authentication  
+
+* Node.js + TypeScript
+* Express.js
+* PostgreSQL
+* bcrypt (password hashing)
+* JSON Web Token (JWT) authentication
 
 ## 🔐 Admin Credentials
-Email: admin@gmail.com
-Password: admin123
 
-markdown
-Copy code
+```
+Email: admin@example.com
+Password: Admin123
+```
 
 ## 🚀 How to Run
-1. Install dependencies:  
+
+1. Install dependencies:
+
 ```bash
 npm install
-Setup .env file with your DB credentials and JWT secret.
+```
 
-Run migrations or create tables in PostgreSQL.
+2. Setup `.env` file with your DB credentials and JWT secret.
+3. Run migrations or create tables in PostgreSQL.
+4. Start server:
 
-Start server:
-
-bash
-Copy code
+```bash
 npm run dev
-Server runs on http://localhost:5000 (default).
+```
 
-📁 Project Structure
-auth/ - Signup, signin
+5. Server runs on `http://localhost:5000` (default).
 
-users/ - Manage users
+## 📁 Project Structure
 
-vehicles/ - Manage vehicles
+* `auth/` - Signup, signin
+* `users/` - Manage users
+* `vehicles/` - Manage vehicles
+* `bookings/` - Manage bookings
+* `services/` - Database queries and business logic
+* `routes/` - API routes
 
-bookings/ - Manage bookings
+## 🌐 API Endpoints
 
-services/ - Database queries and business logic
+### Auth
 
-routes/ - API routes
+* `POST /api/v1/auth/signup` - Register user
+* `POST /api/v1/auth/signin` - Login, get JWT
 
-🌐 API Endpoints
-Auth
-POST /api/v1/auth/signup - Register user
+### Vehicles
 
-POST /api/v1/auth/signin - Login, get JWT
+* `POST /api/v1/vehicles` - Add vehicle (Admin only)
+* `GET /api/v1/vehicles` - View all vehicles
+* `GET /api/v1/vehicles/:vehicleId` - View vehicle
+* `PUT /api/v1/vehicles/:vehicleId` - Update vehicle (Admin only)
+* `DELETE /api/v1/vehicles/:vehicleId` - Delete vehicle (if no active bookings)
 
-Vehicles
-POST /api/v1/vehicles - Add vehicle (Admin only)
+### Users
 
-GET /api/v1/vehicles - View all vehicles
+* `GET /api/v1/users` - View all users (Admin only)
+* `PUT /api/v1/users/:userId` - Update user (Admin or own)
+* `DELETE /api/v1/users/:userId` - Delete user (if no active bookings)
 
-GET /api/v1/vehicles/:vehicleId - View vehicle
+### Bookings
 
-PUT /api/v1/vehicles/:vehicleId - Update vehicle (Admin only)
+* `POST /api/v1/bookings` - Create booking
+* `GET /api/v1/bookings` - View bookings (role-based)
+* `PUT /api/v1/bookings/:bookingId` - Cancel/return booking (role-based)
 
-DELETE /api/v1/vehicles/:vehicleId - Delete vehicle (if no active bookings)
+## ⚡ Notes
 
-Users
-GET /api/v1/users - View all users (Admin only)
-
-PUT /api/v1/users/:userId - Update user (Admin or own)
-
-DELETE /api/v1/users/:userId - Delete user (if no active bookings)
-
-Bookings
-POST /api/v1/bookings - Create booking
-
-GET /api/v1/bookings - View bookings (role-based)
-
-PUT /api/v1/bookings/:bookingId - Cancel/return booking (role-based)
-
-⚡ Notes
-All protected routes require Authorization: Bearer <token> header.
-
-Admin can manage all users, vehicles, and bookings.
-
-Customers can manage only their own bookings.
-
-yaml
-Copy code
+* All protected routes require `Authorization: Bearer <token>` header.
+* Admin can manage all users, vehicles, and bookings.
+* Customers can manage only their own bookings.
