@@ -1,5 +1,7 @@
 import { pool } from "../../config/db";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import configEnv from "../../config";
 
 const createUserDB = async (payload: Record<string, unknown>) => {
   const { name, email, password, phone, role } = payload;
@@ -25,7 +27,11 @@ const loginUserDB = async (payload: Record<string, unknown>) => {
     return false;
   }
 
-  return { token: null, user: user };
+  const token = jwt.sign({ email: user.email, role: user.role }, configEnv.jwtSecret as string, {
+    expiresIn: "1h",
+  });
+
+  return { token, user: user };
 };
 
 export const authService = {

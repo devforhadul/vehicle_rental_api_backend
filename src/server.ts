@@ -5,6 +5,7 @@ import { usersRoutes } from "./modules/users/users.routes";
 import path from "path";
 import { authRouter } from "./modules/auth/auth.routes";
 import { vehicleRouter } from "./modules/vehicles/vehicles.routes";
+import { bookingRoutes } from "./modules/bookings/bookings.routes";
 const app = express();
 
 // Parser
@@ -21,11 +22,11 @@ app.use("/api/v1/auth/", authRouter);
 // 🚗 Vehicle Endpoints ==> 
 app.use("/api/v1/vehicles", vehicleRouter);
 
-// 👥 User Endpoints
+// 👥 User Endpoints ==> AllUser, UpdateUser, DeleteUSer
 app.use("/api/v1/users", usersRoutes);
 
 // 📅 Booking Endpoints
-// app.use("/api/v1/bookings")
+app.use("/api/v1/bookings", bookingRoutes)
 
 
 
@@ -54,38 +55,6 @@ app.get("/users/:id", async (req: Request, res: Response) => {
   }
 });
 
-// update data
-app.put("/users/:id", async (req: Request, res: Response) => {
-  try {
-    const updateData = await pool.query(
-      `UPDATE users SET name=$1 WHERE id = $2`,
-      [req.body.name, req.params.id]
-    );
-    res.status(200).json({
-      success: true,
-      mess: "Name update successfully",
-      data: updateData.rows,
-    });
-  } catch (error: any) {
-    res.status(500).json({ success: false, mess: error.message });
-  }
-});
-
-// delete
-app.delete("/users/:id", async (req: Request, res: Response) => {
-  try {
-    const updateData = await pool.query(`DELETE FROM users WHERE id = $1`, [
-      req.params.id,
-    ]);
-    res.status(200).json({
-      success: true,
-      mess: "Delete successfully",
-      data: updateData.rows,
-    });
-  } catch (error: any) {
-    res.status(500).json({ success: false, mess: error.message });
-  }
-});
 
 
 

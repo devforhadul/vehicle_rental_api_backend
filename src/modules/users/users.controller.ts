@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
-import { pool } from "../../config/db";
 import { usersServices } from "./users.service";
+
 
 const getAllUsers = async (req: Request, res: Response) => {
   try {
@@ -18,6 +18,35 @@ const getAllUsers = async (req: Request, res: Response) => {
   }
 };
 
+
+const updateUsers = async (req: Request, res: Response) => {
+  try {
+    const updateData = await usersServices.updateUsers(req.body, req.params.userId)
+    res.status(200).json({
+      success: true,
+      mess: "update successfully",
+      data: updateData.rows,
+    });
+  } catch (error: any) {
+    res.status(500).json({ success: false, mess: error.message });
+  }
+};
+
+
+const deleteUsers = async (req: Request, res: Response) => {
+  try {
+    const updateData = await usersServices.deleteUsers(req.params.userId as string)
+    res.status(200).json({
+      success: true,
+      mess: "Delete successfully",
+    });
+  } catch (error: any) {
+    res.status(500).json({ success: false, mess: error.message });
+  }
+};
+
 export const usersControllers = {
   getAllUsers,
+  updateUsers,
+  deleteUsers,
 };
